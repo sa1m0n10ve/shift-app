@@ -145,7 +145,7 @@
     const el = $('deadline');
     const text = '提出締切:' + (deadline.getMonth() + 1) + '月' + deadline.getDate() + '日';
     const over = new Date() > deadline;
-    el.textContent = over ? text + '(締切を過ぎています。変更は店長に連絡してください)' : text;
+    el.textContent = over ? text + '(締切を過ぎています。変更は管理者に連絡してください)' : text;
     el.classList.toggle('over', over);
   }
 
