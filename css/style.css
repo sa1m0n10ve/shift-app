@@ -479,3 +479,22 @@ body.admin .toast { bottom: 24px; }
   #printArea img { display: block; width: 297mm; height: 210mm; }
 }
 
+
+/* ---------- 次の出勤日(確定シフト画面の一番上) ---------- */
+.next-shift { border-left: 5px solid var(--blue); }
+.next-label { margin: 0; font-size: 13px; color: var(--muted); }
+.next-main { margin: 2px 0 0; font-size: 22px; font-weight: 700; color: var(--text); }
+.next-main .slot { margin-left: 6px; font-size: 18px; }
+.next-main .slot.early { color: var(--early); }
+.next-main .slot.late { color: var(--late); }
+.next-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+.next-empty { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* ---------- ホーム画面に追加の案内 ---------- */
+.home-hint { font-size: 14px; }
+.home-hint summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.home-hint p { margin: 8px 0 0; color: var(--muted); }
+/* ホーム画面から開いているときは案内を出さない */
+@media (display-mode: standalone) {
+  .home-hint { display: none; }
+}

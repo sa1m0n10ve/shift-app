@@ -11,8 +11,16 @@
 
   // 一度読んだ月は覚えておき、月を行き来するときに待たせない
   const cache = {};
+  const known = {}; // 月 → 読み込めたシフト(次の出勤日の計算用)
   function fetchSchedule(key) {
-    if (!cache[key]) cache[key] = Api.getSchedule(key).catch(() => null);
+    if (!cache[key]) {
+      cache[key] = Api.getSchedule(key)
+        .then((s) => {
+          known[key] = s;
+          return s;
+        })
+        .catch(() => null);
+    }
     return cache[key];
   }
   const keyOf = (date) => date.getFullYear() + '-' + pad(date.getMonth() + 1);
@@ -26,6 +34,10 @@
 
     // 今月と来月のシフトを、スタッフ名の読み込みと同時に取りに行く
     const next = new Date(state.year, state.month + 1, 1);
+    [keyOf(now), keyOf(next)].forEach((k) => {
+      const c = Api.peekSchedule(k);
+      if (c !== undefined) known[k] = c;
+    });
     const pending = Promise.all([fetchSchedule(monthKey()), fetchSchedule(keyOf(next))]);
     await Gate.enter();
 
@@ -40,6 +52,7 @@
       state.name = select.value;
       if (state.name) localStorage.setItem(NAME_KEY, state.name);
       render();
+      renderNext();
     });
     $('prevMonth').addEventListener('click', () => {
       state.userMoved = true;
@@ -63,7 +76,9 @@
       pickMonth(cachedCur, Api.peekSchedule(keyOf(next)));
       showCached();
     }
+    renderNext();
     const [current, upcoming] = await pending;
+    renderNext();
     if (!state.userMoved) pickMonth(current, upcoming);
     if (!state.userMoved || cachedCur === undefined) load();
   }
@@ -102,6 +117,61 @@
     state.loading = false;
     setRuntimeClosed(schedule ? schedule.closed : []);
     render();
+  }
+
+  // ---------- 次の出勤日(今月と来月の公開済みシフトから探す) ----------
+  function upcomingShifts(name) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const list = [];
+    [0, 1].forEach((diff) => {
+      const first = new Date(today.getFullYear(), today.getMonth() + diff, 1);
+      const schedule = known[keyOf(first)];
+      if (!schedule || !schedule.published) return;
+      const closed = schedule.closed || [];
+      Object.keys(schedule.assign || {})
+        .sort()
+        .forEach((key) => {
+          const [y, m, d] = key.split('-').map(Number);
+          const date = new Date(y, m - 1, d);
+          if (date < today || closed.includes(key) || isRegularClosedDay(y, m - 1, d)) return;
+          SLOTS.forEach((slot) => {
+            if ((schedule.assign[key][slot] || []).includes(name)) list.push({ date, slot });
+          });
+        });
+    });
+    return list;
+  }
+
+  function dayText(date) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((date - today) / 86400000);
+    const base = date.getMonth() + 1 + '/' + date.getDate() + '(' + WEEK[date.getDay()] + ')';
+    return days === 0 ? '今日 ' + base : days === 1 ? '明日 ' + base : base;
+  }
+
+  function renderNext() {
+    const box = $('nextShift');
+    box.hidden = !state.name;
+    if (!state.name) return;
+    box.innerHTML = '';
+    const list = upcomingShifts(state.name);
+    if (list.length === 0) {
+      box.appendChild(el('p', 'next-empty', state.name + 'さんの、公開済みシフトでのこれからの出勤はありません。'));
+      return;
+    }
+    box.appendChild(el('p', 'next-label', state.name + 'さんの次の出勤'));
+    const main = el('p', 'next-main', dayText(list[0].date));
+    main.appendChild(el('span', 'slot ' + list[0].slot, SHIFT_TYPES[list[0].slot].label));
+    box.appendChild(main);
+    if (list.length > 1) {
+      const rest = list
+        .slice(1, 4)
+        .map((s) => dayText(s.date) + SHIFT_TYPES[s.slot].label)
+        .join('、');
+      box.appendChild(el('p', 'next-sub', 'そのあと:' + rest + (list.length > 4 ? ' ほか' : '')));
+    }
   }
 
   function el(tag, className, text) {

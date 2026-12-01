@@ -6,6 +6,13 @@
   <meta name="theme-color" content="#1d5fbf">
   <title>シフト提出</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- ホーム画面に追加したときのアイコンと名前 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="シフト">
 </head>
 <body>
   <header class="app-header">
@@ -56,6 +63,12 @@
       <label class="field-label" for="comment">連絡事項(任意)</label>
       <textarea id="comment" class="textarea" rows="3" placeholder="例:15日は人数が足りなければ入れます"></textarea>
     </section>
+    <details class="card home-hint">
+      <summary>スマホのホーム画面にアイコンを置く</summary>
+      <p><strong>iPhone(Safari)</strong>:下の共有ボタン <span aria-hidden="true">⬆︎</span> →「ホーム画面に追加」</p>
+      <p><strong>Android(Chrome)</strong>:右上の <span aria-hidden="true">⋮</span> →「ホーム画面に追加」</p>
+      <p>次からはアイコンをタップするだけで開けます。</p>
+    </details>
   </main>
 
   <footer class="submit-bar">

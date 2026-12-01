@@ -6,6 +6,13 @@
   <meta name="theme-color" content="#1d5fbf">
   <title>確定シフト</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- ホーム画面に追加したときのアイコンと名前 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="シフト">
 </head>
 <body class="view">
   <header class="app-header">
@@ -17,6 +24,8 @@
   </nav>
 
   <main class="container">
+    <section id="nextShift" class="card next-shift" hidden aria-live="polite"></section>
+
     <section class="card">
       <div class="month-nav">
         <button id="prevMonth" class="icon-btn" type="button" aria-label="前の月">‹</button>
@@ -47,6 +56,12 @@
       </section>
 
     </div>
+    <details class="card home-hint">
+      <summary>スマホのホーム画面にアイコンを置く</summary>
+      <p><strong>iPhone(Safari)</strong>:下の共有ボタン <span aria-hidden="true">⬆︎</span> →「ホーム画面に追加」</p>
+      <p><strong>Android(Chrome)</strong>:右上の <span aria-hidden="true">⋮</span> →「ホーム画面に追加」</p>
+      <p>次からはアイコンをタップするだけで開けます。</p>
+    </details>
   </main>
 
   <script src="js/config.js"></script>
