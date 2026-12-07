@@ -14,6 +14,8 @@ const Poster = (() => {
     closed: '#eef1f5',
     early: '#dcedfd',
     earlyText: '#0f4a86',
+    mid: '#ffe3a8',
+    midText: '#6b4300',
     late: '#1f3f7a',
     lateText: '#ffffff',
   };
@@ -38,7 +40,9 @@ const Poster = (() => {
     // 凡例
     ctx.font = '36px ' + FONT;
     let lx = W - margin;
-    [['遅番', COLOR.late, COLOR.lateText], ['早番', COLOR.early, COLOR.earlyText]].forEach(([label, bg, fg]) => {
+    const hasMid = Object.values(schedule.assign || {}).some((a) => slotNames(a, 'mid').length > 0);
+    const legend = ['late', 'mid', 'early'].filter((slot) => slot !== 'mid' || hasMid); // 右から順に描く
+    legend.map((slot) => [SHIFT_TYPES[slot].label, COLOR[slot], COLOR[slot + 'Text']]).forEach(([label, bg, fg]) => {
       const w = ctx.measureText(label).width + 40;
       lx -= w;
       roundRect(ctx, lx, margin + 14, w, 56, 10, bg);
@@ -92,9 +96,9 @@ const Poster = (() => {
       }
 
       // 「新太郎早番」を縦に並べる。人数が多い日は文字を小さくする
-      const a = assign[key(d)] || { early: [], late: [] };
+      const a = assign[key(d)];
       const entries = [];
-      ['early', 'late'].forEach((slot) => a[slot].forEach((name) => entries.push({ slot, text: name + (slot === 'early' ? '早番' : '遅番') })));
+      ALL_SLOTS.forEach((slot) => slotNames(a, slot).forEach((name) => entries.push({ slot, text: name + SHIFT_TYPES[slot].label })));
       const areaTop = y + 62;
       const areaH = rowH - 70;
       const gap = 8;
@@ -103,14 +107,14 @@ const Poster = (() => {
       ctx.textAlign = 'center';
       entries.forEach((e, i) => {
         const by = areaTop + i * (boxH + gap);
-        roundRect(ctx, x + 10, by, colW - 20, boxH, 8, e.slot === 'early' ? COLOR.early : COLOR.late);
+        roundRect(ctx, x + 10, by, colW - 20, boxH, 8, COLOR[e.slot]);
         let fs = size;
         ctx.font = 'bold ' + fs + 'px ' + FONT;
         while (ctx.measureText(e.text).width > colW - 36 && fs > 16) {
           fs -= 1;
           ctx.font = 'bold ' + fs + 'px ' + FONT;
         }
-        ctx.fillStyle = e.slot === 'early' ? COLOR.earlyText : COLOR.lateText;
+        ctx.fillStyle = COLOR[e.slot + 'Text'];
         ctx.fillText(e.text, x + colW / 2, by + boxH / 2 + fs * 0.36);
       });
     }

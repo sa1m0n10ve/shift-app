@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1d5fbf">
   <title>シフト管理</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261207">
 </head>
 <body class="admin">
   <header class="app-header">
@@ -38,9 +38,11 @@
       <p class="hint first">
         名前をタップすると担当に決まります(もう一度タップではずす)。
         「可」の人は、タップするたびに 早番 → 遅番 → はずす と切り替わります。
+        急なヘルプは「+中番」から1人足せます(希望を出していない人も選べます)。
       </p>
       <ul class="legend">
         <li><span class="chip early">早</span>早番</li>
+        <li><span class="chip mid">中</span>中番(ヘルプ)</li>
         <li><span class="chip late">遅</span>遅番</li>
         <li><span class="chip any">可</span>どちらでも可</li>
       </ul>
@@ -88,10 +90,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/gate.js"></script>
-  <script src="js/poster.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/config.js?v=20261207"></script>
+  <script src="js/api.js?v=20261207"></script>
+  <script src="js/gate.js?v=20261207"></script>
+  <script src="js/poster.js?v=20261207"></script>
+  <script src="js/admin.js?v=20261207"></script>
 </body>
 </html>

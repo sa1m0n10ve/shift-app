@@ -521,3 +521,19 @@ body.admin .toast { bottom: 24px; }
 }
 /* 管理画面では、見出しの代わりに出勤日数を上に固定する */
 body.admin .app-header { position: static; }
+
+/* ---------- 中番(急なヘルプ) ---------- */
+:root { --mid: #ffe3a8; --mid-text: #6b4300; }
+.chip.mid, .cal-entry.mid { background: var(--mid); color: var(--mid-text); }
+.name-chip.assigned.slot-mid { background: var(--mid); color: var(--mid-text); border: 1px solid #e0b45c; }
+.name-chip.assigned.slot-mid .name-chip-mark { background: var(--mid-text); color: #fff; }
+.next-main .slot.mid { color: #9a6200; }
+.mid-select {
+  width: 5.2em;
+  font-size: 16px; /* iPhoneで勝手に拡大されない大きさ */
+  padding: 4px 6px;
+  color: var(--mid-text);
+  background: var(--card);
+  border: 1px dashed #e0b45c;
+  border-radius: 8px;
+}

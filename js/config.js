@@ -52,6 +52,11 @@ function setRuntimeClosed(list) {
 const SHIFT_TYPES = {
   early: { label: '早番', short: '早' },
   late: { label: '遅番', short: '遅' },
+  mid: { label: '中番', short: '中' }, // 急なヘルプ。管理画面でだけ足す(希望提出では選べない)
   any: { label: 'どちらでも可', short: '可' },
 };
 const SHIFT_ORDER = ['early', 'late', 'any'];
+
+// 確定シフトに並べる順番。中番がない日のデータには mid が入っていない
+const ALL_SLOTS = ['early', 'mid', 'late'];
+const slotNames = (a, slot) => (a && a[slot]) || [];

@@ -2,7 +2,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
-  const SLOTS = ['early', 'late'];
   const NAME_KEY = 'shiftapp:name';
   const pad = (n) => String(n).padStart(2, '0');
 
@@ -135,7 +134,7 @@
           const [y, m, d] = key.split('-').map(Number);
           const date = new Date(y, m - 1, d);
           if (date < today || closed.includes(key) || isRegularClosedDay(y, m - 1, d)) return;
-          SLOTS.forEach((slot) => {
+          ALL_SLOTS.forEach((slot) => {
             if ((schedule.assign[key][slot] || []).includes(name)) list.push({ date, slot });
           });
         });
@@ -192,14 +191,14 @@
     const today = new Date();
     const cal = $('shiftCal');
     cal.innerHTML = '';
-    const mine = { early: 0, late: 0 };
+    const mine = { early: 0, mid: 0, late: 0 };
     const first = new Date(state.year, state.month, 1).getDay();
     const last = new Date(state.year, state.month + 1, 0).getDate();
     for (let i = 0; i < first; i++) cal.appendChild(el('div', 'cal-cell blank'));
 
     for (let d = 1; d <= last; d++) {
       const key = monthKey() + '-' + pad(d);
-      const a = assign[key] || { early: [], late: [] };
+      const a = assign[key];
       const closed = isClosedDay(state.year, state.month, d);
       const dow = new Date(state.year, state.month, d).getDay();
       const cell = el('div', 'cal-cell' + (closed ? ' closed' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''));
@@ -212,9 +211,9 @@
         cell.appendChild(el('span', 'cal-closed', '休'));
         labels.push('店休日');
       } else {
-        // 1人ずつ「新太郎早番」の形で縦に並べる(早番が上、遅番が下)
-        SLOTS.forEach((slot) => {
-          a[slot].forEach((name) => {
+        // 1人ずつ「新太郎早番」の形で縦に並べる(早番・中番・遅番の順)
+        ALL_SLOTS.forEach((slot) => {
+          slotNames(a, slot).forEach((name) => {
             const isMe = name === state.name;
             if (isMe) mine[slot]++;
             const entry = el('div', 'cal-entry ' + slot + (isMe ? ' me' : ''));
@@ -235,8 +234,8 @@
     if (state.name) {
       summary.innerHTML = '';
       summary.appendChild(document.createTextNode(state.name + 'さん:合計 '));
-      summary.appendChild(el('strong', null, mine.early + mine.late + '日'));
-      summary.appendChild(document.createTextNode('(早番 ' + mine.early + '・遅番 ' + mine.late + ')'));
+      summary.appendChild(el('strong', null, mine.early + mine.mid + mine.late + '日'));
+      summary.appendChild(document.createTextNode('(早番 ' + mine.early + (mine.mid ? '・中番 ' + mine.mid : '') + '・遅番 ' + mine.late + ')'));
     }
 
     const t = new Date(state.schedule.updatedAt);

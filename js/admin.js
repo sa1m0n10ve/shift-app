@@ -2,7 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
-  const SLOTS = ['early', 'late'];
+  const SLOTS = ['early', 'late']; // 毎日必要な枠(中番は ALL_SLOTS に含む)
   const pad = (n) => String(n).padStart(2, '0');
 
   const state = { year: 0, month: 0, subs: [], schedule: null };
@@ -138,20 +138,22 @@
     return people;
   }
 
+  const hasAnyone = (a) => ALL_SLOTS.some((slot) => slotNames(a, slot).length > 0);
+
   function assignedSlot(key, name) {
     const a = state.schedule.assign[key];
     if (!a) return null;
-    return SLOTS.find((slot) => a[slot].includes(name)) || null;
+    return ALL_SLOTS.find((slot) => slotNames(a, slot).includes(name)) || null;
   }
 
-  // 早番・遅番それぞれの日数 { 名前: { early, late } }(休みの日は数えない)
+  // 早番・中番・遅番それぞれの日数 { 名前: { early, mid, late } }(休みの日は数えない)
   function slotCounts() {
     const counts = {};
     Object.entries(state.schedule.assign).forEach(([key, a]) => {
       if (isClosedDay(state.year, state.month, Number(key.slice(8)))) return;
-      SLOTS.forEach((slot) =>
-        a[slot].forEach((n) => {
-          if (!counts[n]) counts[n] = { early: 0, late: 0 };
+      ALL_SLOTS.forEach((slot) =>
+        slotNames(a, slot).forEach((n) => {
+          if (!counts[n]) counts[n] = { early: 0, mid: 0, late: 0 };
           counts[n][slot]++;
         })
       );
@@ -161,7 +163,7 @@
 
   function assignedCounts() {
     const counts = {};
-    Object.entries(slotCounts()).forEach(([n, c]) => (counts[n] = c.early + c.late));
+    Object.entries(slotCounts()).forEach(([n, c]) => (counts[n] = c.early + c.mid + c.late));
     return counts;
   }
 
@@ -192,13 +194,13 @@
       if (isClosedDay(state.year, state.month, d)) continue;
       const key = dateKey(d);
       const a = state.schedule.assign[key];
-      if (!a || a.early.length + a.late.length === 0) continue;
+      if (!hasAnyone(a)) continue;
       let title;
       if (format === 'names') {
-        title = a.early.concat(a.late).join('・');
+        title = ALL_SLOTS.flatMap((slot) => slotNames(a, slot)).join('・');
       } else {
         // 例:田中早番　山田遅番
-        title = SLOTS.flatMap((slot) => a[slot].map((name) => name + SHIFT_TYPES[slot].label)).join('　');
+        title = ALL_SLOTS.flatMap((slot) => slotNames(a, slot).map((name) => name + SHIFT_TYPES[slot].label)).join('　');
       }
       const dow = WEEK[new Date(state.year, state.month, d).getDay()];
       items.push({ day: d, key, label: state.month + 1 + '/' + d + '(' + dow + ')', title });
@@ -343,12 +345,12 @@
     const counts = slotCounts();
     const names = CONFIG.STAFF.concat(Object.keys(counts).filter((n) => !CONFIG.STAFF.includes(n)));
     names.forEach((name) => {
-      const c = counts[name] || { early: 0, late: 0 };
-      const total = c.early + c.late;
+      const c = counts[name] || { early: 0, mid: 0, late: 0 };
+      const total = c.early + c.mid + c.late;
       const li = el('li', total ? '' : 'zero');
       li.appendChild(el('span', 'wc-name', name));
       li.appendChild(el('strong', null, total + '日'));
-      li.appendChild(el('span', 'wc-detail', '早' + c.early + ' 遅' + c.late));
+      li.appendChild(el('span', 'wc-detail', '早' + c.early + (c.mid ? ' 中' + c.mid : '') + ' 遅' + c.late));
       list.appendChild(li);
     });
   }
@@ -400,9 +402,9 @@
         .filter((n) => people[n] === type)
         .forEach((name) => body.appendChild(nameChip(key, name, type)));
     });
-    // 希望を取り下げたのに割り当てが残っている人
-    SLOTS.forEach((slot) => {
-      a[slot].filter((n) => !people[n]).forEach((name) => body.appendChild(nameChip(key, name, null)));
+    // 希望を出していないが割り当てがある人(中番のヘルプ、希望を取り下げた人)
+    ALL_SLOTS.forEach((slot) => {
+      slotNames(a, slot).filter((n) => !people[n]).forEach((name) => body.appendChild(nameChip(key, name, null)));
     });
     if (body.children.length === 0) body.appendChild(el('span', 'day-empty', '希望者なし'));
 
@@ -439,7 +441,27 @@
         body.appendChild(el('span', 'badge wait', lacking.join('・')));
       }
     }
+    if (slotNames(a, 'mid').length === 0) body.appendChild(midSelect(key, people));
     return complete;
+  }
+
+  // 「+中番」:急なヘルプを1人足す。希望を出していない人も選べる
+  function midSelect(key, people) {
+    const select = el('select', 'mid-select');
+    select.setAttribute('aria-label', Number(key.slice(8)) + '日に中番を追加');
+    select.add(new Option('+中番', ''));
+    const free = CONFIG.STAFF.filter((n) => !assignedSlot(key, n));
+    // その日に希望を出している人を先に並べる
+    free
+      .filter((n) => people[n])
+      .concat(free.filter((n) => !people[n]))
+      .forEach((n) => select.add(new Option(n + '(' + (people[n] ? SHIFT_TYPES[people[n]].label + '希望' : '希望なし') + ')', n)));
+    select.addEventListener('change', () => {
+      if (!select.value) return;
+      getAssign(key).mid = [select.value];
+      changed();
+    });
+    return select;
   }
 
   function nameChip(key, name, type) {
@@ -448,7 +470,7 @@
     chip.type = 'button';
     const mark = slot ? SHIFT_TYPES[slot].short : type ? SHIFT_TYPES[type].short : '?';
     chip.appendChild(el('span', 'name-chip-mark', mark));
-    chip.appendChild(document.createTextNode(name + (type ? '' : '(希望なし)')));
+    chip.appendChild(document.createTextNode(name + (type || slot === 'mid' ? '' : '(希望なし)')));
     chip.setAttribute(
       'aria-label',
       name + ' ' + (type ? SHIFT_TYPES[type].label + '希望' : '希望なし') + ' ' + (slot ? SHIFT_TYPES[slot].label + 'に割り当て済み' : '未割り当て')
@@ -460,7 +482,7 @@
   function toggleAssign(key, name, type) {
     const a = getAssign(key);
     const current = assignedSlot(key, name);
-    SLOTS.forEach((slot) => (a[slot] = a[slot].filter((n) => n !== name)));
+    ALL_SLOTS.forEach((slot) => (a[slot] = slotNames(a, slot).filter((n) => n !== name)));
     let next = null;
     if (type === 'any') next = current === null ? 'early' : current === 'early' ? 'late' : null;
     else if (type) next = current === null ? type : null;
@@ -476,8 +498,7 @@
         state.schedule.closed = state.schedule.closed.filter((k) => k !== key);
       } else {
         const a = state.schedule.assign[key];
-        const has = a && a.early.length + a.late.length > 0;
-        if (has && !confirm('この日の割り当てをはずして休みにします。よいですか?')) return;
+        if (hasAnyone(a) && !confirm('この日の割り当てをはずして休みにします。よいですか?')) return;
         delete state.schedule.assign[key];
         state.schedule.closed.push(key);
       }
