@@ -489,3 +489,35 @@ body.admin .toast { bottom: 24px; }
 .next-main .slot.late { color: var(--late); }
 .next-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 .next-empty { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* ---------- 出勤日数(割り当て中も見えるよう、画面の上に固定) ---------- */
+.work-counts {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 12px 0;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(28, 39, 51, 0.08);
+}
+.work-counts-title { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.work-counts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.work-counts li { text-align: center; line-height: 1.3; font-size: 14px; }
+.work-counts li > * { display: block; }
+.work-counts li.zero strong { color: var(--muted); font-weight: 400; }
+.wc-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-detail { font-size: 11px; color: var(--muted); }
+@media (min-width: 640px) {
+  .work-counts ul { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+/* 管理画面では、見出しの代わりに出勤日数を上に固定する */
+body.admin .app-header { position: static; }

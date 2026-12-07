@@ -144,11 +144,24 @@
     return SLOTS.find((slot) => a[slot].includes(name)) || null;
   }
 
+  // 早番・遅番それぞれの日数 { 名前: { early, late } }(休みの日は数えない)
+  function slotCounts() {
+    const counts = {};
+    Object.entries(state.schedule.assign).forEach(([key, a]) => {
+      if (isClosedDay(state.year, state.month, Number(key.slice(8)))) return;
+      SLOTS.forEach((slot) =>
+        a[slot].forEach((n) => {
+          if (!counts[n]) counts[n] = { early: 0, late: 0 };
+          counts[n][slot]++;
+        })
+      );
+    });
+    return counts;
+  }
+
   function assignedCounts() {
     const counts = {};
-    Object.values(state.schedule.assign).forEach((a) => {
-      SLOTS.forEach((slot) => a[slot].forEach((n) => (counts[n] = (counts[n] || 0) + 1)));
-    });
+    Object.entries(slotCounts()).forEach(([n, c]) => (counts[n] = c.early + c.late));
     return counts;
   }
 
@@ -158,6 +171,7 @@
     const deadline = new Date(state.year, state.month - 1, CONFIG.DEADLINE_DAY);
     $('deadline').textContent = '提出締切:' + (deadline.getMonth() + 1) + '月' + deadline.getDate() + '日';
     renderStaff();
+    renderWorkCounts();
     renderDays();
     const pub = state.schedule.published;
     $('publishText').textContent = pub ? 'このシフトは公開中です(スタッフが見られます)' : 'このシフトはまだ非公開です(作成中)';
@@ -320,6 +334,23 @@
       list.appendChild(li);
     });
     $('submitCount').textContent = done + ' / ' + names.length + '人';
+  }
+
+  // 1人ずつの出勤日数(割り当てを変えるたびに数え直す)
+  function renderWorkCounts() {
+    const list = $('workCounts');
+    list.innerHTML = '';
+    const counts = slotCounts();
+    const names = CONFIG.STAFF.concat(Object.keys(counts).filter((n) => !CONFIG.STAFF.includes(n)));
+    names.forEach((name) => {
+      const c = counts[name] || { early: 0, late: 0 };
+      const total = c.early + c.late;
+      const li = el('li', total ? '' : 'zero');
+      li.appendChild(el('span', 'wc-name', name));
+      li.appendChild(el('strong', null, total + '日'));
+      li.appendChild(el('span', 'wc-detail', '早' + c.early + ' 遅' + c.late));
+      list.appendChild(li);
+    });
   }
 
   // 日ごとの希望者と割り当て
