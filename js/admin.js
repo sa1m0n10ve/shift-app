@@ -356,6 +356,11 @@
     const list = $('workCounts');
     list.innerHTML = '';
     const counts = slotCounts();
+    // 希望を出した日数(店休日は数えない)。未提出の人は「未提出」
+    const wished = {};
+    state.subs.forEach((s) => {
+      wished[s.name] = Object.keys(s.days).filter((k) => !isClosedDay(state.year, state.month, Number(k.slice(8)))).length;
+    });
     const names = CONFIG.STAFF.concat(Object.keys(counts).filter((n) => !CONFIG.STAFF.includes(n)));
     names.forEach((name) => {
       const c = counts[name] || { early: 0, mid: 0, late: 0 };
@@ -375,6 +380,7 @@
         li.addEventListener('keydown', (e) => e.key === 'Enter' && say());
       }
       li.appendChild(el('span', 'wc-detail', '早' + c.early + (c.mid ? ' 中' + c.mid : '') + ' 遅' + c.late));
+      li.appendChild(el('span', 'wc-wish' + (name in wished ? '' : ' none'), name in wished ? '希望' + wished[name] + '日' : '未提出'));
       list.appendChild(li);
     });
   }

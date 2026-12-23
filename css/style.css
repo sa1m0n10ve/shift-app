@@ -595,3 +595,5 @@ body.admin .app-header { position: static; }
 .view-tab.active { background: var(--blue); color: #fff; font-weight: 600; }
 .make-cell .cal-entry { white-space: normal; text-overflow: clip; font-size: 10px; letter-spacing: -0.4px; text-align: center; }
 .make-cell .cal-entry span { display: inline-block; }
+.wc-wish { font-size: 11px; color: #1769b8; }
+.wc-wish.none { color: var(--muted); }
