@@ -590,3 +590,8 @@ body.admin .app-header { position: static; }
   .make-cell .cal-entry { font-size: 12px; }
 }
 .day-detail .day-date { display: none; }
+.view-switch { display: flex; gap: 0; margin-bottom: 8px; border: 1px solid var(--blue); border-radius: 8px; overflow: hidden; width: fit-content; }
+.view-tab { font: inherit; font-size: 14px; padding: 6px 16px; border: none; background: #fff; color: var(--blue); cursor: pointer; }
+.view-tab.active { background: var(--blue); color: #fff; font-weight: 600; }
+.make-cell .cal-entry { white-space: normal; text-overflow: clip; font-size: 10px; letter-spacing: -0.4px; text-align: center; }
+.make-cell .cal-entry span { display: inline-block; }

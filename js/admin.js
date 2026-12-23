@@ -422,6 +422,29 @@
       rows[d] = row;
     }
 
+    const rest = openDays - doneDays;
+    $('shortCount').textContent = rest > 0 ? '未確定:あと' + rest + '日(営業 ' + openDays + '日)' : '全 ' + openDays + '日 確定済み';
+    $('shortCount').classList.toggle('warn-text', rest > 0);
+
+    // 表示の切り替え(カレンダー / リスト)。選んだ方を覚えておく
+    const view = localStorage.getItem('shiftapp:makeview') === 'list' ? 'list' : 'cal';
+    const tabs = el('div', 'view-switch');
+    [['cal', 'カレンダー'], ['list', 'リスト']].forEach(([v, label]) => {
+      const b = el('button', 'view-tab' + (v === view ? ' active' : ''), label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', v === view);
+      b.addEventListener('click', () => {
+        localStorage.setItem('shiftapp:makeview', v);
+        renderDays();
+      });
+      tabs.appendChild(b);
+    });
+    box.appendChild(tabs);
+    if (view === 'list') {
+      for (let d = 1; d <= lastDay(); d++) box.appendChild(rows[d]);
+      return;
+    }
+
     // 選ぶ日:前に選んでいた日 → なければ、まだ足りない最初の日 → なければ1日
     if (!rows[state.selDay]) {
       const firstShort = Object.keys(rows).find((d) => rows[d].classList.contains('short'));
@@ -442,9 +465,6 @@
     detail.append(nav, rows[state.selDay]);
     box.appendChild(detail);
 
-    const rest = openDays - doneDays;
-    $('shortCount').textContent = rest > 0 ? '未確定:あと' + rest + '日(営業 ' + openDays + '日)' : '全 ' + openDays + '日 確定済み';
-    $('shortCount').classList.toggle('warn-text', rest > 0);
   }
 
   // 営業日1日分。人数がそろっていれば true を返す
@@ -475,7 +495,12 @@
       } else {
         const a = state.schedule.assign[dateKey(d)];
         ALL_SLOTS.forEach((slot) => {
-          slotNames(a, slot).forEach((name) => cell.appendChild(el('span', 'cal-entry ' + slot, SHIFT_TYPES[slot].short + name)));
+          slotNames(a, slot).forEach((name) => {
+            // 例:かざと早番(幅が足りないときは、名前と「早番」の間で折り返す)
+            const entry = el('span', 'cal-entry ' + slot);
+            entry.append(el('span', null, name), el('span', null, SHIFT_TYPES[slot].label));
+            cell.appendChild(entry);
+          });
         });
         if (status === ' need') cell.appendChild(el('span', 'make-need', '不足'));
       }
