@@ -441,24 +441,33 @@
         body.appendChild(el('span', 'badge wait', lacking.join('・')));
       }
     }
-    if (slotNames(a, 'mid').length === 0) body.appendChild(midSelect(key, people));
+    // 足りない早番・遅番と、中番(1人まで)は、名前を選んで足せる
+    const adders = el('div', 'add-row');
+    SLOTS.forEach((slot) => {
+      if (a[slot].length < CONFIG.REQUIRED[slot]) adders.appendChild(addSelect(key, people, slot));
+    });
+    if (slotNames(a, 'mid').length === 0) adders.appendChild(addSelect(key, people, 'mid'));
+    body.appendChild(adders);
     return complete;
   }
 
-  // 「+中番」:急なヘルプを1人足す。希望を出していない人も選べる
-  function midSelect(key, people) {
-    const select = el('select', 'mid-select');
-    select.setAttribute('aria-label', Number(key.slice(8)) + '日に中番を追加');
-    select.add(new Option('+中番', ''));
+  // 「+早番」「+遅番」「+中番」:名前を選んで足す。提出していない人、その日に希望を出していない人も選べる
+  function addSelect(key, people, slot) {
+    const select = el('select', 'add-select ' + slot);
+    select.setAttribute('aria-label', Number(key.slice(8)) + '日に' + SHIFT_TYPES[slot].label + 'を追加');
+    select.add(new Option('+' + SHIFT_TYPES[slot].label, ''));
     const free = CONFIG.STAFF.filter((n) => !assignedSlot(key, n));
-    // その日に希望を出している人を先に並べる
+    // その枠に合う希望の人 → ほかの希望の人 → 希望なし の順に並べる
+    const rank = (n) => (people[n] === slot || people[n] === 'any' ? 0 : people[n] ? 1 : 2);
     free
-      .filter((n) => people[n])
-      .concat(free.filter((n) => !people[n]))
+      .slice()
+      .sort((x, y) => rank(x) - rank(y))
       .forEach((n) => select.add(new Option(n + '(' + (people[n] ? SHIFT_TYPES[people[n]].label + '希望' : '希望なし') + ')', n)));
     select.addEventListener('change', () => {
       if (!select.value) return;
-      getAssign(key).mid = [select.value];
+      const a = getAssign(key);
+      if (slot === 'mid') a.mid = [select.value];
+      else a[slot].push(select.value);
       changed();
     });
     return select;

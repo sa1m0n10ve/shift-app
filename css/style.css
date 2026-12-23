@@ -528,12 +528,16 @@ body.admin .app-header { position: static; }
 .name-chip.assigned.slot-mid { background: var(--mid); color: var(--mid-text); border: 1px solid #e0b45c; }
 .name-chip.assigned.slot-mid .name-chip-mark { background: var(--mid-text); color: #fff; }
 .next-main .slot.mid { color: #9a6200; }
-.mid-select {
-  width: 5.2em;
+/* 「+早番」「+遅番」「+中番」(名前を選んで足す) */
+.add-row { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.add-select {
+  width: 5.4em;
   font-size: 16px; /* iPhoneで勝手に拡大されない大きさ */
   padding: 4px 6px;
-  color: var(--mid-text);
   background: var(--card);
-  border: 1px dashed #e0b45c;
+  border: 1px dashed var(--line);
   border-radius: 8px;
 }
+.add-select.early { color: #1769b8; border-color: var(--early); }
+.add-select.late { color: var(--late); border-color: var(--late); }
+.add-select.mid { color: var(--mid-text); border-color: #e0b45c; }
