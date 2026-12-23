@@ -76,6 +76,7 @@
         Api.staffInfo().catch(() => []),
       ]);
       state.subs = subs;
+      state.selDay = 0; // 月が変わったら、選ぶ日も選び直す
       state.info = {};
       info.forEach((i) => (state.info[i.name] = i));
       state.schedule = schedule || { month: monthKey(), assign: {}, closed: [], published: false };
@@ -379,11 +380,13 @@
   }
 
   // 日ごとの希望者と割り当て
+  // シフト作成:上に月のカレンダー、押した日の編集欄をその下に出す
   function renderDays() {
     const box = $('dayList');
     box.innerHTML = '';
     let openDays = 0;
     let doneDays = 0;
+    const rows = {};
     for (let d = 1; d <= lastDay(); d++) {
       const key = dateKey(d);
       const dow = new Date(state.year, state.month, d).getDay();
@@ -417,14 +420,73 @@
         if (renderOpenDay(row, body, key)) doneDays++;
         row.appendChild(closeButton(key, false));
       }
-      box.appendChild(row);
+      rows[d] = row;
     }
+
+    // 選ぶ日:前に選んでいた日 → なければ、まだ足りない最初の日 → なければ1日
+    if (!rows[state.selDay]) {
+      const firstShort = Object.keys(rows).find((d) => rows[d].classList.contains('short'));
+      state.selDay = Number(firstShort || 1);
+    }
+    box.appendChild(dayCalendar(rows));
+
+    const detail = el('div', 'day-detail');
+    const nav = el('div', 'day-nav');
+    const prev = el('button', 'sub-btn small', '‹ 前の日');
+    const next = el('button', 'sub-btn small', '次の日 ›');
+    prev.type = next.type = 'button';
+    prev.disabled = state.selDay <= 1;
+    next.disabled = state.selDay >= lastDay();
+    prev.addEventListener('click', () => selectDay(state.selDay - 1));
+    next.addEventListener('click', () => selectDay(state.selDay + 1));
+    nav.append(prev, el('span', 'day-nav-title', state.month + 1 + '月' + state.selDay + '日(' + WEEK[new Date(state.year, state.month, state.selDay).getDay()] + ')'), next);
+    detail.append(nav, rows[state.selDay]);
+    box.appendChild(detail);
+
     const rest = openDays - doneDays;
     $('shortCount').textContent = rest > 0 ? '未確定:あと' + rest + '日(営業 ' + openDays + '日)' : '全 ' + openDays + '日 確定済み';
     $('shortCount').classList.toggle('warn-text', rest > 0);
   }
 
   // 営業日1日分。人数がそろっていれば true を返す
+  function selectDay(d) {
+    state.selDay = d;
+    renderDays();
+  }
+
+  // 月のカレンダー。各マスに決まった人、足りない日は赤、そろった日は緑
+  function dayCalendar(rows) {
+    const wrap = el('div', 'make-cal-wrap');
+    const head = el('div', 'make-cal');
+    WEEK.forEach((w, i) => head.appendChild(el('div', 'make-cal-head' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), w)));
+    wrap.appendChild(head);
+    const cal = el('div', 'make-cal');
+    const first = new Date(state.year, state.month, 1).getDay();
+    for (let i = 0; i < first; i++) cal.appendChild(el('div', 'make-cell blank'));
+    for (let d = 1; d <= lastDay(); d++) {
+      const row = rows[d];
+      const dow = new Date(state.year, state.month, d).getDay();
+      const status = row.classList.contains('closed') ? ' closed' : row.classList.contains('done') ? ' ok' : ' need';
+      const cell = el('button', 'make-cell' + status + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + (d === state.selDay ? ' selected' : ''));
+      cell.type = 'button';
+      cell.setAttribute('aria-label', state.month + 1 + '月' + d + '日');
+      cell.appendChild(el('span', 'cal-num', String(d)));
+      if (status === ' closed') {
+        cell.appendChild(el('span', 'cal-closed', '休'));
+      } else {
+        const a = state.schedule.assign[dateKey(d)];
+        ALL_SLOTS.forEach((slot) => {
+          slotNames(a, slot).forEach((name) => cell.appendChild(el('span', 'cal-entry ' + slot, SHIFT_TYPES[slot].short + name)));
+        });
+        if (status === ' need') cell.appendChild(el('span', 'make-need', '不足'));
+      }
+      cell.addEventListener('click', () => selectDay(d));
+      cal.appendChild(cell);
+    }
+    wrap.appendChild(cal);
+    return wrap;
+  }
+
   function renderOpenDay(row, body, key) {
     const people = applicants(key);
     const a = getAssign(key);
