@@ -4,7 +4,7 @@
  * 使い方(くわしくは README.md):
  *  1. スプレッドシートの「拡張機能 → Apps Script」にこのファイルの中身を貼り付ける
  *  2. 関数「setup」を1回実行する(シートが3枚できる)
- *  3. 「スタッフ」シートに名前を入れる
+ *  3. 「スタッフ」シートに名前を入れる(B列に月の目安回数、C列にメモを書いてもよい)
  *  4. 「プロジェクトの設定 → スクリプト プロパティ」に ADMIN_PASSWORD(管理画面のパスワード)を追加する
  *  5. 「デプロイ → 新しいデプロイ → ウェブアプリ」で公開し、URL を js/config.js の API_URL に貼る
  */
@@ -20,7 +20,7 @@ var SHIFT_SHORT = { early: '早', late: '遅', any: '可' };
 // ---------- 最初に1回だけ実行する ----------
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  ensureSheet_(ss, SHEET.staff, ['名前'], []);
+  ensureSheet_(ss, SHEET.staff, ['名前', '月の目安', 'メモ'], []);
   ensureSheet_(ss, SHEET.submissions, ['月', '名前', '希望(データ)', '希望(読みやすい形)', '連絡事項', '更新日時'], []);
   ensureSheet_(ss, SHEET.schedules, ['月', 'データ', '公開', '更新日時'], []);
 }
@@ -73,6 +73,10 @@ function handle_(req) {
 
     case 'login':
       return { staff: getStaff_(ss) };
+
+    case 'staffInfo':
+      requireAdmin_(req);
+      return getStaffInfo_(ss);
 
     case 'getSubmission':
       return findSubmission_(ss, checkMonth_(req.month), String(req.name));
@@ -168,6 +172,28 @@ function getStaff_(ss) {
     })
     .filter(function (name) {
       return name !== '';
+    });
+}
+
+// 管理画面用:名前・月の目安回数・メモ(パスワードが必要。バイト生の画面には出さない)
+// 「スタッフ」シートの B列=月の目安、C列=メモ。見出しがなければ足しておく
+function getStaffInfo_(ss) {
+  var sheet = ss.getSheetByName(SHEET.staff);
+  if (sheet.getRange(1, 2).getDisplayValue() === '' && sheet.getRange(1, 3).getDisplayValue() === '') {
+    sheet.getRange(1, 2, 1, 2).setValues([['月の目安', 'メモ']]);
+  }
+  var rows = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 3).getDisplayValues().slice(1);
+  return rows
+    .filter(function (row) {
+      return String(row[0]).trim() !== '';
+    })
+    .map(function (row) {
+      // 「8」「8回」「８回」のどれでも読めるようにする(全角数字は半角にする)
+      var digits = String(row[1]).replace(/[０-９]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+      });
+      var target = parseInt(digits.replace(/[^0-9]/g, ''), 10);
+      return { name: String(row[0]).trim(), target: isNaN(target) ? null : target, memo: String(row[2]).trim() };
     });
 }
 

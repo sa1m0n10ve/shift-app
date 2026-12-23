@@ -37,6 +37,9 @@ const Api = (() => {
     async checkAdmin() {
       return { ok: true };
     },
+    async staffInfo() {
+      return CONFIG.STAFF.map((name) => ({ name, target: null, memo: '' }));
+    },
     async saveSchedule(schedule) {
       const all = read(SCHEDULE_KEY);
       const saved = { ...schedule, updatedAt: new Date().toISOString() };
@@ -142,6 +145,7 @@ const Api = (() => {
     getSchedule: (month) => remember('schedule:' + month, call('getSchedule', { month })),
     saveSchedule: (schedule) => call('saveSchedule', { schedule, password: adminPassword() }),
     checkAdmin: (password) => call('checkAdmin', { password }),
+    staffInfo: () => call('staffInfo', { password: adminPassword() }),
   };
 
   const impl = CONFIG.API_URL ? remote : local;

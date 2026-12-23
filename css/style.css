@@ -541,3 +541,10 @@ body.admin .app-header { position: static; }
 .add-select.early { color: #1769b8; border-color: var(--early); }
 .add-select.late { color: var(--late); border-color: var(--late); }
 .add-select.mid { color: var(--mid-text); border-color: #e0b45c; }
+
+/* ---------- スタッフの目安・メモ(管理画面だけ) ---------- */
+.staff-memo { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.staff-memo::before { content: 'メモ:'; font-weight: 600; }
+.work-counts li.has-memo { cursor: pointer; }
+.work-counts li.has-memo .wc-name { text-decoration: underline dotted; }
+.work-counts li.over strong { color: #b3400f; }

@@ -5,7 +5,7 @@
   const SLOTS = ['early', 'late']; // 毎日必要な枠(中番は ALL_SLOTS に含む)
   const pad = (n) => String(n).padStart(2, '0');
 
-  const state = { year: 0, month: 0, subs: [], schedule: null };
+  const state = { year: 0, month: 0, subs: [], schedule: null, info: {} }; // info: { 名前: { target, memo } }
   const monthKey = () => state.year + '-' + pad(state.month + 1);
   const dateKey = (d) => monthKey() + '-' + pad(d);
   const lastDay = () => new Date(state.year, state.month + 1, 0).getDate();
@@ -69,8 +69,15 @@
 
   async function load() {
     try {
-      const [subs, schedule] = await Promise.all([Api.listSubmissions(monthKey()), Api.getSchedule(monthKey())]);
+      const [subs, schedule, info] = await Promise.all([
+        Api.listSubmissions(monthKey()),
+        Api.getSchedule(monthKey()),
+        // 目安とメモ。古いスクリプトで読めなくても、シフト作成は続けられる
+        Api.staffInfo().catch(() => []),
+      ]);
       state.subs = subs;
+      state.info = {};
+      info.forEach((i) => (state.info[i.name] = i));
       state.schedule = schedule || { month: monthKey(), assign: {}, closed: [], published: false };
     } catch (e) {
       if (e.message === 'パスワードが違います') {
@@ -332,6 +339,11 @@
         if (counts[name]) head.appendChild(el('span', 'staff-meta', '確定 ' + counts[name] + '日'));
       }
       li.appendChild(head);
+      const info = state.info[name];
+      if (info && (info.memo || info.target != null)) {
+        const memo = [info.target != null ? '月の目安 ' + info.target + '回' : '', info.memo].filter(Boolean).join(' ・ ');
+        li.appendChild(el('p', 'staff-memo', memo));
+      }
       if (sub && sub.comment) li.appendChild(el('p', 'staff-comment', sub.comment));
       list.appendChild(li);
     });
@@ -347,9 +359,20 @@
     names.forEach((name) => {
       const c = counts[name] || { early: 0, mid: 0, late: 0 };
       const total = c.early + c.mid + c.late;
-      const li = el('li', total ? '' : 'zero');
+      const info = state.info[name] || {};
+      const target = info.target;
+      const li = el('li', (total ? '' : 'zero') + (target != null && total > target ? ' over' : ''));
       li.appendChild(el('span', 'wc-name', name));
-      li.appendChild(el('strong', null, total + '日'));
+      li.appendChild(el('strong', null, target != null ? total + ' / ' + target + '日' : total + '日'));
+      if (info.memo || target != null) {
+        // 押すとメモを出す
+        li.classList.add('has-memo');
+        li.setAttribute('role', 'button');
+        li.tabIndex = 0;
+        const say = () => toast(name + ':' + [target != null ? '月の目安 ' + target + '回' : '', info.memo].filter(Boolean).join(' ・ '));
+        li.addEventListener('click', say);
+        li.addEventListener('keydown', (e) => e.key === 'Enter' && say());
+      }
       li.appendChild(el('span', 'wc-detail', '早' + c.early + (c.mid ? ' 中' + c.mid : '') + ' 遅' + c.late));
       list.appendChild(li);
     });
@@ -534,7 +557,11 @@
           .sort((x, y) => x.cands.length - y.cands.length);
         if (options.length === 0) break;
         const { slot, cands } = options[0];
-        cands.sort((x, y) => (counts[x] || 0) - (counts[y] || 0) || (people[x] === 'any') - (people[y] === 'any'));
+        // 月の目安に届いた人は後回し(ほかに入れる人がいないときだけ入れる)
+        const reached = (n) => (state.info[n] && state.info[n].target != null && (counts[n] || 0) >= state.info[n].target ? 1 : 0);
+        cands.sort(
+          (x, y) => reached(x) - reached(y) || (counts[x] || 0) - (counts[y] || 0) || (people[x] === 'any') - (people[y] === 'any')
+        );
         a[slot].push(cands[0]);
         counts[cands[0]] = (counts[cands[0]] || 0) + 1;
       }
