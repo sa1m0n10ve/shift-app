@@ -406,14 +406,13 @@
         body.appendChild(el('span', 'day-empty', '店休日'));
         row.appendChild(openButton(key, false));
       } else if (regular) {
-        // 定休日だけど営業する日
+        // 定休日の決まりでは休みだが、営業にした日(ふつうの営業日として扱う)
         openDays++;
-        body.appendChild(el('span', 'badge open', '臨時営業'));
         if (renderOpenDay(row, body, key)) doneDays++;
         row.appendChild(openButton(key, true));
       } else if (state.schedule.closed.includes(key)) {
         row.classList.add('closed');
-        body.appendChild(el('span', 'day-empty', '臨時休業'));
+        body.appendChild(el('span', 'day-empty', '店休日'));
         row.appendChild(closeButton(key, true));
       } else {
         openDays++;
