@@ -133,7 +133,8 @@
         .forEach((key) => {
           const [y, m, d] = key.split('-').map(Number);
           const date = new Date(y, m - 1, d);
-          if (date < today || closed.includes(key) || isRegularClosedDay(y, m - 1, d)) return;
+          const opened = closed.includes(OPEN_PREFIX + key); // 定休日だけど営業する日
+          if (date < today || closed.includes(key) || (isRegularClosedDay(y, m - 1, d) && !opened)) return;
           ALL_SLOTS.forEach((slot) => {
             if ((schedule.assign[key][slot] || []).includes(name)) list.push({ date, slot });
           });

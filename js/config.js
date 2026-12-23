@@ -24,11 +24,9 @@ const CONFIG = {
 
 // その日が休みかどうか(year, month は 0-11, day は 1-31)
 function isClosedDay(year, month, day) {
-  const weekday = new Date(year, month, day).getDay();
-  if (CONFIG.CLOSED_WEEKDAYS.includes(weekday)) return true;
-  const nth = Math.ceil(day / 7);
-  if (CONFIG.CLOSED_NTH_WEEKDAYS.some((r) => r.nth === nth && r.weekday === weekday)) return true;
   const key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  if (runtimeOpened.includes(key)) return false; // 定休日だけど営業する日
+  if (isRegularClosedDay(year, month, day)) return true;
   return CONFIG.EXTRA_CLOSED.includes(key) || runtimeClosed.includes(key);
 }
 
@@ -42,10 +40,16 @@ function isRegularClosedDay(year, month, day) {
   );
 }
 
-// 管理画面で設定した臨時休業日(保存データから読み込んで入れる)
+// 管理画面で設定した臨時休業日と、定休日だけど営業する日(保存データから読み込んで入れる)
+// 保存データでは同じ一覧(closed)に入れ、営業する日は 'open:2027-01-18' の形で区別する
+// (スプレッドシート側のスクリプトを変えずに済むようにするため)
+const OPEN_PREFIX = 'open:';
 let runtimeClosed = [];
+let runtimeOpened = [];
 function setRuntimeClosed(list) {
-  runtimeClosed = list || [];
+  list = list || [];
+  runtimeClosed = list.filter((k) => !k.startsWith(OPEN_PREFIX));
+  runtimeOpened = list.filter((k) => k.startsWith(OPEN_PREFIX)).map((k) => k.slice(OPEN_PREFIX.length));
 }
 
 // シフトの種類

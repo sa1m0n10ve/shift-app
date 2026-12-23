@@ -548,3 +548,6 @@ body.admin .app-header { position: static; }
 .work-counts li.has-memo { cursor: pointer; }
 .work-counts li.has-memo .wc-name { text-decoration: underline dotted; }
 .work-counts li.over strong { color: #b3400f; }
+
+/* 定休日だけど営業する日 */
+.badge.open { background: #fff4e0; color: #8a5200; }

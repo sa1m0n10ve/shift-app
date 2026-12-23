@@ -396,9 +396,18 @@
       const body = el('div', 'day-body');
       row.appendChild(body);
 
-      if (isRegularClosedDay(state.year, state.month, d) || CONFIG.EXTRA_CLOSED.includes(key)) {
+      const regular = isRegularClosedDay(state.year, state.month, d) || CONFIG.EXTRA_CLOSED.includes(key);
+      const opened = state.schedule.closed.includes(OPEN_PREFIX + key);
+      if (regular && !opened) {
         row.classList.add('closed');
         body.appendChild(el('span', 'day-empty', '店休日'));
+        row.appendChild(openButton(key, false));
+      } else if (regular) {
+        // 定休日だけど営業する日
+        openDays++;
+        body.appendChild(el('span', 'badge open', '臨時営業'));
+        if (renderOpenDay(row, body, key)) doneDays++;
+        row.appendChild(openButton(key, true));
       } else if (state.schedule.closed.includes(key)) {
         row.classList.add('closed');
         body.appendChild(el('span', 'day-empty', '臨時休業'));
@@ -520,6 +529,24 @@
     else if (type) next = current === null ? type : null;
     if (next) a[next].push(name);
     changed();
+  }
+
+  // 定休日を営業日にする/店休日に戻す
+  function openButton(key, isOpened) {
+    const btn = el('button', 'link-btn close-btn', isOpened ? '店休日に戻す' : '営業にする');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      const mark = OPEN_PREFIX + key;
+      if (isOpened) {
+        if (hasAnyone(state.schedule.assign[key]) && !confirm('この日の割り当てをはずして店休日に戻します。よいですか?')) return;
+        delete state.schedule.assign[key];
+        state.schedule.closed = state.schedule.closed.filter((k) => k !== mark);
+      } else {
+        state.schedule.closed.push(mark);
+      }
+      changed();
+    });
+    return btn;
   }
 
   function closeButton(key, isClosed) {
