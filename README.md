@@ -91,4 +91,5 @@
 
 ## マニュアル
 
-https://shift.uosho-kagoshima.com/manual/ (画面写真付き。`manual/` フォルダ)
+https://shift.uosho-kagoshima.com/manual/ (管理者向け・画面写真付き)
+https://shift.uosho-kagoshima.com/manual/staff.html (バイト生向け。例の名前は「かざと」。印刷用PDFは 05_アプリ/shift-app-マニュアル)
