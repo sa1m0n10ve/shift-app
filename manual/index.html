@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>シフトアプリの使い方 | 船頭料理魚庄</title>
+  <style>
+    :root { --blue: #1f5fbf; --line: #d9e1ec; --muted: #5d6b7d; --bg: #f3f6fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #1d2733; background: var(--bg); line-height: 1.75; }
+    header { background: var(--blue); color: #fff; padding: 18px 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: .9; }
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+    nav.toc ol { margin: 4px 0; padding-left: 1.4em; }
+    nav.toc a { color: var(--blue); }
+    section.part { margin-top: 28px; }
+    .part-title { font-size: 19px; border-left: 6px solid var(--blue); padding-left: 10px; margin: 0 0 12px; }
+    .step { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+    .step h3 { margin: 0 0 6px; font-size: 17px; color: var(--blue); }
+    .step p, .step li { font-size: 15px; }
+    .step ul, .step ol { padding-left: 1.3em; margin: 6px 0; }
+    figure { margin: 12px 0 4px; text-align: center; }
+    figure img { width: 100%; max-width: 340px; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 8px rgba(30, 60, 110, .08); }
+    figure.wide img { max-width: 100%; }
+    figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .links a { display: block; background: var(--blue); color: #fff; text-decoration: none; text-align: center; border-radius: 10px; padding: 10px; margin: 8px 0; font-weight: 600; }
+    .links a.sub { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+    .tip { background: #eaf2fd; border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 8px 0; }
+    .warn { background: #fff4e5; border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 8px 0; }
+    .chip { display: inline-block; min-width: 1.6em; padding: 0 4px; border-radius: 5px; color: #fff; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.6; }
+    .early { background: #4fa3ea; } .late { background: #1f3d73; } .any { background: #1a9a6c; } .mid { background: #ffe3a8; color: #6b4300; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+    th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+    th { background: #f0f4fa; }
+    .note-sample { font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 24px 0 40px; }
+    @media print { body { background: #fff; } .step { break-inside: avoid; } header { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>シフトアプリの使い方</h1>
+    <p>船頭料理魚庄 ・ スマホで見ることを想定しています</p>
+  </header>
+  <main>
+    <p class="note-sample">※ 画面の写真はお試しデータで作ったものです。名前や日にちは実際と違います。</p>
+
+    <nav class="toc">
+      <strong>もくじ</strong>
+      <ol>
+        <li><a href="#staff">スタッフ向け:希望を出す・シフトを見る</a></li>
+        <li><a href="#admin">管理者向け:シフトを作って公開する</a></li>
+        <li><a href="#sheet">管理者向け:スタッフの追加・目安とメモ</a></li>
+        <li><a href="#faq">こんなときは</a></li>
+      </ol>
+    </nav>
+
+    <!-- ================= スタッフ向け ================= -->
+    <section class="part" id="staff">
+      <h2 class="part-title">1. スタッフ向け</h2>
+
+      <div class="step links">
+        <a href="https://shift.uosho-kagoshima.com/">シフト提出の画面を開く</a>
+        <a class="sub" href="https://shift.uosho-kagoshima.com/view.html">確定シフトの画面を開く</a>
+        <p class="tip">ホーム画面に追加しておくと、アプリのようにすぐ開けます(iPhoneは共有ボタン →「ホーム画面に追加」)。</p>
+      </div>
+
+      <div class="step">
+        <h3>① 希望を出す(締切:前の月の20日)</h3>
+        <ol>
+          <li>「名前」で自分の名前を選びます。</li>
+          <li>入れる日を<strong>タップ</strong>します。タップするたびに次のように変わります。<br>
+            <span class="chip early">早</span> 早番 → <span class="chip late">遅</span> 遅番 → <span class="chip any">可</span> どちらでも可 → 何もなし(OFF)</li>
+          <li>伝えたいことがあれば「連絡事項」に書きます。</li>
+          <li>下の<strong>「この内容で提出する」</strong>を押します。</li>
+        </ol>
+        <figure><img src="img/submit1.jpg" alt="シフト提出の画面。名前を選び、日にちごとに早・遅・可を付けている" loading="lazy"><figcaption>何も付けていない日は「入れない日」として扱われます。灰色の「休」は店休日です。</figcaption></figure>
+        <ul>
+          <li>21日になると、自動で再来月の分が開きます。月は「‹」「›」でも切り替えられます。</li>
+          <li>提出していない人は、その月は全部OFFとして扱われます。</li>
+        </ul>
+      </div>
+
+      <div class="step">
+        <h3>② 出し直すとき</h3>
+        <p>提出すると緑の「提出済み」が出ます。もう一度開けば前の内容が入っているので、直して<strong>「修正して再提出する」</strong>を押します。締切後に変えたいときは、管理者に連絡してください。</p>
+        <figure><img src="img/submit2.jpg" alt="提出済みの表示と、修正して再提出するボタン" loading="lazy"></figure>
+      </div>
+
+      <div class="step">
+        <h3>③ 確定シフトを見る</h3>
+        <p>上の「確定シフト」タブを押します。管理者が公開すると、カレンダーで見られます。</p>
+        <ul>
+          <li>一番上に<strong>「次の出勤」</strong>が出ます。</li>
+          <li>「自分のシフトを目立たせる」で名前を選ぶと、自分の日がオレンジの枠で目立ちます。合計日数も出ます。</li>
+          <li>まだ公開されていない月は「まだ公開されていません」と出ます。</li>
+        </ul>
+        <figure><img src="img/view.jpg" alt="確定シフトのカレンダー。次の出勤と、自分の日がオレンジ枠で表示されている" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <!-- ================= 管理者向け ================= -->
+    <section class="part" id="admin">
+      <h2 class="part-title">2. 管理者向け:シフトを作る</h2>
+
+      <div class="step links">
+        <a href="https://shift.uosho-kagoshima.com/admin.html">管理画面を開く</a>
+        <p class="tip">最初に<strong>管理パスワード</strong>を聞かれます。一度入れれば、その端末では次から聞かれません。パスワードはスタッフに教えないでください。</p>
+      </div>
+
+      <div class="step">
+        <h3>① 提出状況を見る</h3>
+        <p>管理画面は来月の分が開きます。誰が出したか、何日希望して何日入ったか、連絡事項が一覧で見られます。</p>
+        <figure><img src="img/admin-status.jpg" alt="提出状況の一覧。提出済みと未提出、希望日数と確定日数、連絡事項" loading="lazy"></figure>
+      </div>
+
+      <div class="step">
+        <h3>② 出勤日数の欄</h3>
+        <p>画面を下に動かしても、上に<strong>出勤日数</strong>が出たままになります。</p>
+        <table>
+          <tr><th>表示</th><th>意味</th></tr>
+          <tr><td>7日 / 7 / 8日</td><td>入っている日数。「/ 8日」は月の目安(目安を超えると赤)</td></tr>
+          <tr><td>早4 遅3</td><td>早番・遅番の内訳(中番があれば「中」も)</td></tr>
+          <tr><td><span style="color:#1769b8">希望10日</span></td><td>本人が希望を出した日数。「未提出」はまだ出していない人</td></tr>
+        </table>
+        <p>下に点線が付いた名前は、押すとメモ(週2〜3回など)が出ます。</p>
+        <figure><img src="img/admin-counts.jpg" alt="出勤日数の欄。名前ごとに日数・内訳・希望日数" loading="lazy"></figure>
+      </div>
+
+      <div class="step">
+        <h3>③ 自動で割り当てる</h3>
+        <p><strong>「自動で割り当てる」</strong>を押すと、希望をもとに早番1人・遅番1人を入れます。日数が少ない人を優先し、月の目安に届いた人は後回しにします。そのあと、足りない日を手で直します。</p>
+        <p>「全部はずす」で割り当てを全部消せます。</p>
+      </div>
+
+      <div class="step">
+        <h3>④ カレンダーで確かめて、日ごとに直す</h3>
+        <p>カレンダーに「かざと早番」のように決まった人が出ます。</p>
+        <ul>
+          <li><strong style="color:#b3400f">赤(不足)</strong>…早番か遅番がまだいない日</li>
+          <li><strong style="color:#1a8a4f">緑</strong>…早番・遅番がそろった日</li>
+          <li><strong>灰色(休)</strong>…店休日</li>
+        </ul>
+        <figure><img src="img/admin-cal.jpg" alt="シフト作成のカレンダー。赤が不足、緑がそろった日" loading="lazy"></figure>
+        <p>日にちを押すと、その日の<strong>編集欄</strong>が下に出ます。「‹ 前の日」「次の日 ›」で順に進めます。</p>
+        <figure><img src="img/admin-detail.jpg" alt="1日分の編集欄。名前と、+早番・+中番の選択" loading="lazy"></figure>
+        <ul>
+          <li><strong>名前をタップ</strong>…担当に決まります。もう一度タップではずれます。<span class="chip any">可</span>の人はタップのたびに 早番 → 遅番 → はずす と変わります。</li>
+          <li><strong>「+早番」「+遅番」</strong>…足りない日に出ます。提出していない人や、その日に希望を出していない人も選べます(名前の横に「希望なし」と付きます)。</li>
+          <li><strong>「+中番」</strong>…予約が多い日に、ヘルプを1人足せます。<span class="chip mid">中</span></li>
+        </ul>
+      </div>
+
+      <div class="step">
+        <h3>⑤ リスト表示</h3>
+        <p>上の<strong>「リスト」</strong>を押すと、全部の日を縦に並べて、そのまま編集できます。選んだ表示は次に開いたときも同じです。</p>
+        <figure><img src="img/admin-list.jpg" alt="リスト表示。日ごとに名前と追加ボタンが並ぶ" loading="lazy"></figure>
+      </div>
+
+      <div class="step">
+        <h3>⑥ 店休日を切り替える</h3>
+        <p>日曜と第3月曜は、最初から店休日になっています。月曜が祝日で休みがずれる週などは、その日を押して切り替えます。</p>
+        <ul>
+          <li>店休日を営業日にする → <strong>「営業にする」</strong></li>
+          <li>営業日を休みにする → <strong>「休みにする」</strong>(入っていた人ははずれます)</li>
+        </ul>
+        <figure><img src="img/admin-closed.jpg" alt="店休日の日に「営業にする」が出ている" loading="lazy"></figure>
+        <p class="tip">切り替えた日は、スタッフの提出画面・確定シフト・A4・TimeTreeにもそのまま反映されます。</p>
+      </div>
+
+      <div class="step">
+        <h3>⑦ 保存と公開</h3>
+        <p>直した内容は<strong>自動で保存</strong>されます(「保存しました」と出ます)。でき上がったら<strong>「シフトを公開する」</strong>を押すと、スタッフの確定シフト画面に出ます。公開中に直した分もすぐ反映されます。やめるときは「公開を取り消す」。</p>
+        <figure><img src="img/admin-save.jpg" alt="自動で割り当てる・全部はずすボタンと、公開中の表示" loading="lazy"></figure>
+      </div>
+
+      <div class="step">
+        <h3>⑧ 印刷・画像保存(店に貼る用)</h3>
+        <p><strong>「画像で保存・LINEで送る」</strong>でA4横の画像ができます。<strong>「印刷する」</strong>は用紙をA4・横にして印刷してください。</p>
+        <figure class="wide"><img src="img/poster.jpg" alt="A4横のシフト表。カレンダーに名前と早番遅番" loading="lazy"><figcaption>でき上がるA4のシフト表</figcaption></figure>
+      </div>
+
+      <div class="step">
+        <h3>⑨ TimeTreeに入れる</h3>
+        <p>1日1予定ぶんのタイトル(例:「かざと早番　るな遅番」)が並びます。「コピー」を押して、TimeTreeの予定タイトルに貼り付けます。「カレンダーファイル(.ics)を保存」でまとめて取り込むこともできます。</p>
+        <figure><img src="img/admin-out.jpg" alt="印刷・画像保存とTimeTree用の出力" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <!-- ================= スプレッドシート ================= -->
+    <section class="part" id="sheet">
+      <h2 class="part-title">3. 管理者向け:スタッフの追加・目安とメモ</h2>
+      <div class="step">
+        <p>Googleスプレッドシート「シフト管理表」の<strong>「スタッフ」シート</strong>に書きます。</p>
+        <table>
+          <tr><th>A列 名前</th><th>B列 月の目安</th><th>C列 メモ</th></tr>
+          <tr><td>みき</td><td>8</td><td>週2〜3回</td></tr>
+          <tr><td>新しい人</td><td></td><td></td></tr>
+        </table>
+        <ul>
+          <li><strong>人が増えたとき</strong>…A列の一番下に名前を足します。やめた人は行を消します。</li>
+          <li><strong>月の目安</strong>…「8」「8回」どちらでも大丈夫です。空欄なら目安なし。</li>
+          <li><strong>メモ</strong>…管理画面にだけ出ます。スタッフの画面には出ません。</li>
+        </ul>
+        <p class="warn">「提出データ」「シフトデータ」のシートはアプリが使っています。手で書き換えないでください。</p>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="part" id="faq">
+      <h2 class="part-title">4. こんなときは</h2>
+      <div class="step">
+        <ul>
+          <li><strong>画面が前のまま・おかしい</strong> … ページを読み込み直してください。</li>
+          <li><strong>確定シフトが出ない</strong> … その月がまだ公開されていません。管理者が「シフトを公開する」を押すと出ます。</li>
+          <li><strong>名前が一覧にない</strong> … 「スタッフ」シートに名前があるか確かめてください。</li>
+          <li><strong>パスワードを変えたい</strong> … Apps Script の「プロジェクトの設定」→ スクリプト プロパティの ADMIN_PASSWORD を書き換えます。次に開いたとき、新しいパスワードを聞かれます。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer>船頭料理魚庄 シフトアプリ</footer>
+</body>
+</html>
